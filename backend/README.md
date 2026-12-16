@@ -40,6 +40,13 @@ Every query includes the verified user UUID in its ownership condition; project 
 
 File paths are restricted to safe relative POSIX paths. File reads and writes are scoped through the workspace owner on every query. Updates lock the file row while calculating and inserting the next version number, preventing concurrent edits from silently sharing a version number.
 
+## Private object storage
+
+- `POST /v1/projects/{project_id}/uploads` returns a short-lived presigned PUT URL.
+- `GET /v1/projects/{project_id}/downloads?object_key=...` returns a short-lived presigned GET URL.
+
+The bucket remains private. Object keys are generated beneath a user-and-project-specific prefix, and every request first verifies project ownership in PostgreSQL. Presigned links expire after ten minutes. Configure `OBJECT_STORAGE_ENDPOINT`, `OBJECT_STORAGE_BUCKET`, `OBJECT_STORAGE_ACCESS_KEY`, `OBJECT_STORAGE_SECRET_KEY`, and `OBJECT_STORAGE_REGION` only in the backend's secret environment. The Neon bucket's access keys have not yet been configured, so these endpoints currently fail closed until deployment secrets are supplied.
+
 ## Operations
 
 - `GET /health`: process liveness.
