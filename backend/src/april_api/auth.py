@@ -54,6 +54,12 @@ def current_user_id(
             },
             leeway=30,
         )
+        token_email = str(payload.get("email", "")).strip().lower()
+        if token_email != settings.owner_email.strip().lower():
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="This April build is restricted to its authorized owner.",
+            )
         return UUID(payload["sub"])
     except (PyJWTError, PyJWKClientError, KeyError, ValueError):
         raise HTTPException(
