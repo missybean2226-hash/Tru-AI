@@ -33,7 +33,7 @@ def current_user_id(
             headers={"WWW-Authenticate": "Bearer"},
         )
 
-    if not settings.auth_jwks_url or not settings.auth_issuer or not settings.auth_audience:
+    if not settings.auth_jwks_url or not settings.auth_issuer:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Authentication is not configured on this deployment",
@@ -48,7 +48,7 @@ def current_user_id(
             algorithms=ALLOWED_ALGORITHMS,
             issuer=settings.auth_issuer,
             audience=settings.auth_audience,
-            options={"require": ["exp", "iat", "sub", "iss", "aud"]},
+            options={"require": ["exp", "iat", "sub", "iss"]},
             leeway=30,
         )
         return UUID(payload["sub"])
