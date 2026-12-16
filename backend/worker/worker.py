@@ -1,9 +1,12 @@
 """Poll the queue and execute Python snapshots in disposable, restricted containers."""
 
 import asyncio
+import logging
 import os
 
 import docker
+from docker.errors import DockerException
+from requests.exceptions import ReadTimeout
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
@@ -62,16 +65,16 @@ def execute_in_sandbox(source: str, timeout: int):
             error = container.logs(stdout=False, stderr=True).decode("utf-8", "replace")[-20000:]
             code = int(result.get("StatusCode", 1))
             return ("succeeded" if code == 0 else "failed", output, error, code)
-        except Exception as exc:
+        except ReadTimeout as exc:
             return ("timed_out", "", f"Execution stopped: {type(exc).__name__}", None)
-    except Exception as exc:
+    except DockerException as exc:
         return ("failed", "", f"Runner unavailable: {type(exc).__name__}", None)
     finally:
         if container is not None:
             try:
                 container.remove(force=True)
-            except Exception:
-                pass
+            except DockerException:
+                logging.warning("Could not remove completed execution container", exc_info=True)
 
 
 async def finish_job(job_id, outcome):
