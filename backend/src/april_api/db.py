@@ -1,11 +1,14 @@
-"""Async database session lifecycle."""
+"""Async database session lifecycle with transaction-local RLS identity context."""
 
 from collections.abc import AsyncIterator
 from functools import lru_cache
+from uuid import UUID
 
-from fastapi import HTTPException
+from fastapi import Depends, HTTPException
+from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
+from april_api.auth import current_user_id
 from april_api.config import get_settings
 
 
@@ -22,10 +25,19 @@ def _session_factory() -> async_sessionmaker[AsyncSession]:
     return async_sessionmaker(engine, expire_on_commit=False)
 
 
-async def get_db_session() -> AsyncIterator[AsyncSession]:
+async def get_db_session(
+    user_id: UUID = Depends(current_user_id),
+) -> AsyncIterator[AsyncSession]:
+    """Yield a DB session scoped to the verified API user for PostgreSQL RLS."""
     try:
         factory = _session_factory()
     except RuntimeError:
         raise HTTPException(status_code=503, detail="Database is not configured") from None
     async with factory() as session:
+        # Transaction-local so pooled connections cannot leak one user's identity
+        # into the next request. Endpoints commit only after their final DB operation.
+        await session.execute(
+            text("SELECT set_config('app.user_id', :user_id, true)"),
+            {"user_id": str(user_id)},
+        )
         yield session
