@@ -37,6 +37,8 @@ class AprilApi(context: Context) {
         get() = SecretStore.read(appContext, "access_token")
         set(value) { if (value == null) SecretStore.clear(appContext) else SecretStore.write(appContext, "access_token", value) }
 
+    fun hasSession(): Boolean = !accessToken.isNullOrBlank()
+
     fun saveApiBase(value: String) {
         pref("api").edit().putString("base", value.trim().trimEnd('/')).apply()
     }
@@ -125,6 +127,21 @@ class AprilApi(context: Context) {
             ProjectFile(item.getString("id"), item.getString("path"), item.optString("content", ""),
                 item.optString("language").takeIf { it.isNotBlank() && it != "null" })
         }
+
+    suspend fun runFile(projectId: String, fileId: String): CloudRun = withContext(Dispatchers.IO) {
+        val body = JSONObject().put("file_id", fileId).put("language", "python").put("timeout_seconds", 10)
+        parseRun(apiRequest("POST", "/v1/projects/$projectId/runs", body) as JSONObject)
+    }
+
+    suspend fun runStatus(projectId: String, runId: String): CloudRun = withContext(Dispatchers.IO) {
+        parseRun(apiRequest("GET", "/v1/projects/$projectId/runs/$runId") as JSONObject)
+    }
+
+    private fun parseRun(item: JSONObject) = CloudRun(
+        item.getString("id"), item.getString("status"), item.optString("stdout", ""),
+        item.optString("stderr", "").takeIf { it.isNotBlank() },
+        item.optInt("exit_code").takeIf { item.has("exit_code") && !item.isNull("exit_code") }
+    )
 
     private fun apiRequest(method: String, path: String, body: JSONObject? = null): Any {
         val base = apiBase()
