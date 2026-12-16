@@ -29,7 +29,7 @@ Set `AUTH_JWKS_URL`, `AUTH_ISSUER`, and `AUTH_AUDIENCE` in the environment. Issu
 - `POST /v1/workspaces/{workspace_id}/projects` creates a project only if the caller owns the workspace.
 - `GET /v1/workspaces/{workspace_id}/projects` lists projects only for an owned workspace.
 
-Every query includes the verified user UUID in its ownership condition; project creation uses an ownership-filtered `INSERT ... SELECT` to avoid a check-then-write race. Database access uses the server-side `DATABASE_URL` and an async PostgreSQL pool. The migration in `migrations/0001_workspace_foundation.sql` documents the schema for new environments. The existing Neon production tables were inspected and already match this foundation; the migration has not been run against production.
+Every query includes the verified user UUID in its ownership condition; project creation uses an ownership-filtered `INSERT ... SELECT` to avoid a check-then-write race. Database access uses the server-side `DATABASE_URL` and an async Psycopg/PostgreSQL pool. The migration in `migrations/0001_workspace_foundation.sql` documents the schema for new environments. The existing Neon production tables were inspected and already match this foundation; the migration has not been run against production.
 
 ## Operations
 
