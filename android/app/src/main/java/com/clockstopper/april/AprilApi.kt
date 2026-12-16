@@ -19,7 +19,7 @@ data class Workspace(val id: String, val name: String, val slug: String)
 data class Project(val id: String, val workspaceId: String, val name: String, val slug: String, val type: String)
 data class ProjectFile(val id: String, val path: String, val content: String, val language: String?)
 
-private const val DEFAULT_API_BASE = "https://april-api-pied.vercel.app"
+private const val DEFAULT_API_BASE = "http://localhost:3000"
 
 class AprilApi(context: Context) {
     private val appContext = context.applicationContext
@@ -59,14 +59,14 @@ class AprilApi(context: Context) {
     private fun authenticate(endpoint: String, body: JSONObject) {
         val request = Request.Builder()
             .url("${authBase()}${endpoint}")
-            .header("Origin", "https://april-api-pied.vercel.app")
+            .header("Origin", "http://localhost:3000")
             .header("Accept", "application/json")
             .post(body.toString().toRequestBody(jsonType))
             .build()
         execute(request)
         val session = Request.Builder()
             .url("${authBase()}/get-session")
-            .header("Origin", "https://april-api-pied.vercel.app")
+            .header("Origin", "http://localhost:3000")
             .header("Accept", "application/json")
             .get().build()
         val response = client.newCall(session).execute()
@@ -82,7 +82,7 @@ class AprilApi(context: Context) {
         // Some Neon Auth deployments expose the JWT through /token rather than the response header.
         val tokenRequest = Request.Builder()
             .url("${authBase()}/token")
-            .header("Origin", "https://april-api-pied.vercel.app")
+            .header("Origin", "http://localhost:3000")
             .header("Accept", "application/json")
             .get().build()
         val tokenResponse = client.newCall(tokenRequest).execute()
