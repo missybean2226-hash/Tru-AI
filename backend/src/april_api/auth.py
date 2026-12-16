@@ -25,7 +25,7 @@ def current_user_id(
     credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
     settings: Settings = Depends(get_settings),
 ) -> UUID:
-    """Verify a Neon Auth access JWT and return its UUID subject."""
+    """Verify a Neon Auth JWT, enforce the owner allowlist, and return its UUID subject."""
     if credentials is None or credentials.scheme.lower() != "bearer":
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
