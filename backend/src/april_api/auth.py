@@ -7,7 +7,7 @@ import jwt
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from jwt import PyJWKClient
-from jwt.exceptions import InvalidTokenError, PyJWKClientError
+from jwt.exceptions import PyJWKClientError, PyJWTError
 
 from april_api.config import Settings, get_settings
 
@@ -52,7 +52,7 @@ def current_user_id(
             leeway=30,
         )
         return UUID(payload["sub"])
-    except (InvalidTokenError, PyJWKClientError, KeyError, ValueError):
+    except (PyJWTError, PyJWKClientError, KeyError, ValueError):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid or expired access token",
