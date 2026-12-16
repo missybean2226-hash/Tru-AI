@@ -2,11 +2,14 @@
 
 from fastapi import FastAPI
 
+from april_api.routes import router as api_router
+
 app = FastAPI(
     title="April API",
-    version="0.1.0",
+    version="0.2.0",
     description="Cloud API for the April mobile development workshop.",
 )
+app.include_router(api_router)
 
 
 @app.get("/health", tags=["operations"])
@@ -17,5 +20,5 @@ async def health() -> dict[str, str]:
 
 @app.get("/ready", tags=["operations"])
 async def ready() -> dict[str, str]:
-    """Initial readiness check; dependency checks will be added with infrastructure."""
+    """Process-level readiness; external dependencies are not checked yet."""
     return {"status": "ready", "service": "april-api"}
