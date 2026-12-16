@@ -48,7 +48,10 @@ def current_user_id(
             algorithms=ALLOWED_ALGORITHMS,
             issuer=settings.auth_issuer,
             audience=settings.auth_audience,
-            options={"require": ["exp", "iat", "sub", "iss"]},
+            options={
+                "require": ["exp", "iat", "sub", "iss"],
+                "verify_aud": settings.auth_audience is not None,
+            },
             leeway=30,
         )
         return UUID(payload["sub"])
