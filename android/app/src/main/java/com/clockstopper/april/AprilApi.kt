@@ -44,12 +44,22 @@ class AprilApi(context: Context) {
     }
 
     suspend fun signIn(email: String, password: String): String = withContext(Dispatchers.IO) {
-        val signInBody = JSONObject().put("email", email).put("password", password).put("rememberMe", true)
-        val signIn = Request.Builder()
-            .url("${authBase()}/sign-in/email")
-            .post(signInBody.toString().toRequestBody(jsonType))
+        authenticate("/sign-in/email", JSONObject().put("email", email).put("password", password).put("rememberMe", true))
+        "Signed in successfully."
+    }
+
+    suspend fun signUp(name: String, email: String, password: String): String = withContext(Dispatchers.IO) {
+        authenticate("/sign-up/email", JSONObject().put("name", name).put("email", email)
+            .put("password", password).put("rememberMe", true))
+        "Account created and signed in."
+    }
+
+    private fun authenticate(endpoint: String, body: JSONObject) {
+        val request = Request.Builder()
+            .url("${authBase()}${endpoint}")
+            .post(body.toString().toRequestBody(jsonType))
             .build()
-        execute(signIn)
+        execute(request)
         val session = Request.Builder().url("${authBase()}/get-session").get().build()
         val response = client.newCall(session).execute()
         response.use {
@@ -58,7 +68,6 @@ class AprilApi(context: Context) {
                 ?: it.header("set-auth-jwt")
                 ?: throw IOException("Neon Auth did not return an API access token.")
             accessToken = token
-            "Signed in successfully."
         }
     }
 
