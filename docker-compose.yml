@@ -1,0 +1,29 @@
+services:
+  api:
+    build:
+      context: ./backend
+    environment:
+      APP_ENV: production
+      DATABASE_URL: ${DATABASE_URL:?Set DATABASE_URL in the deployment environment}
+      AUTH_JWKS_URL: ${AUTH_JWKS_URL:?Set AUTH_JWKS_URL}
+      AUTH_ISSUER: ${AUTH_ISSUER:?Set AUTH_ISSUER}
+      AUTH_AUDIENCE: ${AUTH_AUDIENCE:-}
+      OBJECT_STORAGE_ENDPOINT: ${OBJECT_STORAGE_ENDPOINT:-}
+      OBJECT_STORAGE_BUCKET: ${OBJECT_STORAGE_BUCKET:-}
+      OBJECT_STORAGE_ACCESS_KEY: ${OBJECT_STORAGE_ACCESS_KEY:-}
+      OBJECT_STORAGE_SECRET_KEY: ${OBJECT_STORAGE_SECRET_KEY:-}
+      OBJECT_STORAGE_REGION: ${OBJECT_STORAGE_REGION:-us-east-2}
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+
+  execution-worker:
+    build:
+      context: ./backend/worker
+    environment:
+      DATABASE_URL: ${DATABASE_URL:?Set DATABASE_URL in the deployment environment}
+      APRIL_RUNNER_IMAGE: ${APRIL_RUNNER_IMAGE:-python:3.12-alpine}
+      APRIL_WORKER_POLL_SECONDS: ${APRIL_WORKER_POLL_SECONDS:-2}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    restart: unless-stopped
