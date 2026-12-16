@@ -19,7 +19,7 @@ data class Workspace(val id: String, val name: String, val slug: String)
 data class Project(val id: String, val workspaceId: String, val name: String, val slug: String, val type: String)
 data class ProjectFile(val id: String, val path: String, val content: String, val language: String?)
 
-private const val DEFAULT_API_BASE = "https://april-api-anonymous-d721.vercel.app"
+private const val DEFAULT_API_BASE = "https://april-api-pied.vercel.app"
 
 class AprilApi(context: Context) {
     private val appContext = context.applicationContext
