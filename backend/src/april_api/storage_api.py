@@ -122,6 +122,6 @@ async def create_download_url(
             "get_object", Params={"Bucket": settings.object_storage_bucket, "Key": object_key},
             ExpiresIn=600,
         )
-    except Exception:
+    except (BotoCoreError, ClientError):
         raise HTTPException(status_code=503, detail="Could not create a download link") from None
     return PresignedUrlResponse(object_key=object_key, url=url, expires_in=600, method="GET")
