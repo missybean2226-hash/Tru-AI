@@ -2,7 +2,6 @@
 
 import asyncio
 import os
-from datetime import datetime, timezone
 
 import docker
 from sqlalchemy import text
