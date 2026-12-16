@@ -1,0 +1,11 @@
+{
+  "name": "april-execution-worker",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "dependencies": {
+    "pg": "^8.16.3",
+    "railway": "^3.22.0"
+  }
+}
