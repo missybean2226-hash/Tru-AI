@@ -82,7 +82,7 @@ class AprilApi(context: Context) {
     }
 
     suspend fun workspaces(): List<Workspace> = withContext(Dispatchers.IO) {
-        val array = apiRequest("GET", "/v1/workspaces")
+        val array = apiRequest("GET", "/v1/workspaces") as JSONArray
         (0 until array.length()).map { i ->
             val item = array.getJSONObject(i)
             Workspace(item.getString("id"), item.getString("name"), item.getString("slug"))
@@ -96,7 +96,7 @@ class AprilApi(context: Context) {
     }
 
     suspend fun projects(workspaceId: String): List<Project> = withContext(Dispatchers.IO) {
-        val array = apiRequest("GET", "/v1/workspaces/$workspaceId/projects")
+        val array = apiRequest("GET", "/v1/workspaces/$workspaceId/projects") as JSONArray
         (0 until array.length()).map { i ->
             val item = array.getJSONObject(i)
             Project(item.getString("id"), item.getString("workspace_id"), item.getString("name"),
@@ -113,7 +113,7 @@ class AprilApi(context: Context) {
     }
 
     suspend fun files(projectId: String): List<ProjectFile> = withContext(Dispatchers.IO) {
-        val array = apiRequest("GET", "/v1/projects/$projectId/files")
+        val array = apiRequest("GET", "/v1/projects/$projectId/files") as JSONArray
         (0 until array.length()).map { i ->
             val item = array.getJSONObject(i)
             ProjectFile(item.getString("id"), item.getString("path"), item.optString("content", ""),
