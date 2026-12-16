@@ -122,7 +122,18 @@ private fun AprilApp(api: AprilApi) {
                         Text(if (signedIn) "● ONLINE" else "● ENCRYPTED NODE", color = Ember, fontSize = 9.sp, letterSpacing = 1.2.sp, fontFamily = FontFamily.Monospace)
                     }
                     if (!signedIn) {
-                        CyberMark(Modifier.align(Alignment.CenterHorizontally))
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceEvenly,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            CyberMark(Modifier.size(112.dp))
+                            QuestionHeadMark(Modifier.size(112.dp))
+                        }
+                        Text("ANONYMOUS // WE ARE LEGION", modifier = Modifier.fillMaxWidth(),
+                            color = Ember, fontSize = 10.sp, letterSpacing = 1.5.sp,
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                            fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Black)
                         Text(" // UNAUTHORIZED ACCESS DENIED // ", modifier = Modifier.fillMaxWidth(), color = Ember, fontSize = 9.sp, letterSpacing = 1.3.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center, fontFamily = FontFamily.Monospace)
                     }
                     Text("WE DO NOT FORGIVE.\nWE DO NOT FORGET.", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Black, letterSpacing = 1.1.sp, fontFamily = FontFamily.Monospace)
@@ -354,6 +365,41 @@ private fun AprilApp(api: AprilApi) {
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun QuestionHeadMark(modifier: Modifier = Modifier) {
+    Box(modifier = modifier, contentAlignment = Alignment.Center) {
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            val w = size.width
+            val h = size.height
+            val head = Path().apply {
+                moveTo(w * .50f, h * .06f)
+                cubicTo(w * .28f, h * .06f, w * .18f, h * .24f, w * .20f, h * .48f)
+                lineTo(w * .80f, h * .48f)
+                cubicTo(w * .82f, h * .24f, w * .72f, h * .06f, w * .50f, h * .06f)
+                close()
+            }
+            drawPath(head, Color(0xFF050505))
+            drawPath(head, Ember, style = Stroke(width = 2.dp.toPx()))
+            val shoulders = Path().apply {
+                moveTo(w * .20f, h * .50f)
+                lineTo(w * .05f, h * .92f)
+                lineTo(w * .95f, h * .92f)
+                lineTo(w * .80f, h * .50f)
+                lineTo(w * .61f, h * .66f)
+                lineTo(w * .50f, h * .56f)
+                lineTo(w * .39f, h * .66f)
+                close()
+            }
+            drawPath(shoulders, Color(0xFF100B09))
+            drawPath(shoulders, Flame, style = Stroke(width = 2.dp.toPx()))
+            drawLine(Ember, androidx.compose.ui.geometry.Offset(w * .50f, h * .58f),
+                androidx.compose.ui.geometry.Offset(w * .50f, h * .90f), strokeWidth = 2.dp.toPx())
+        }
+        Text("?", color = Flame, fontSize = 48.sp, fontWeight = FontWeight.Black,
+            fontFamily = FontFamily.Monospace)
     }
 }
 
