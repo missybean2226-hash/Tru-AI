@@ -16,9 +16,9 @@ uvicorn april_api.main:app --reload
 
 ## Authentication foundation
 
-The API accepts Neon Managed Auth access JWTs as `Authorization: Bearer <token>`. It verifies signatures against the configured JWKS endpoint and requires exact issuer, audience, expiration, issued-at, and UUID subject claims. Signing keys are cached and refreshed when a token references an unknown key ID. Only asymmetric signing algorithms used by the auth provider are allowed.
+The API accepts Neon Managed Auth access JWTs as `Authorization: Bearer <token>`. It verifies signatures against the configured JWKS endpoint and requires the Neon Managed Auth issuer, expiration, issued-at, and UUID subject claims. Audience validation is enabled when an explicit audience is configured; Neon’s Managed Auth verification guidance requires issuer validation and does not require an audience claim. Signing keys are cached and refreshed when a token references an unknown key ID. Only asymmetric signing algorithms used by the auth provider are allowed.
 
-Set `AUTH_JWKS_URL`, `AUTH_ISSUER`, and `AUTH_AUDIENCE` in the environment. Issuer and audience are deliberately explicit: confirm their exact values against a real Neon-issued access token before enabling protected routes in a deployment. Missing configuration fails closed with HTTP 503. Invalid tokens receive HTTP 401.
+Set `AUTH_JWKS_URL` and `AUTH_ISSUER` in the environment. For Neon Managed Auth, set `AUTH_ISSUER` to the origin of `NEON_AUTH_BASE_URL` (the scheme and host, without the `/neondb/auth` path), as specified in Neon’s JWT verification guidance. `AUTH_AUDIENCE` is optional and should be set only if your issued token includes a known audience. The mobile client must send the SDK’s signed session JWT (currently exposed as `data.session.token`), not the opaque HTTP-only session cookie. Missing configuration fails closed with HTTP 503. Invalid tokens receive HTTP 401.
 
 `GET /v1/me` is the first protected route and returns only the verified account UUID. It does not yet expose workspace data. The mobile client must send the SDK's JWT access token, not the opaque HTTP-only session cookie.
 
