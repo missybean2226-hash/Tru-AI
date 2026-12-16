@@ -19,6 +19,8 @@ data class Workspace(val id: String, val name: String, val slug: String)
 data class Project(val id: String, val workspaceId: String, val name: String, val slug: String, val type: String)
 data class ProjectFile(val id: String, val path: String, val content: String, val language: String?)
 
+private const val DEFAULT_API_BASE = "https://april-api-anonymous-d721.vercel.app"
+
 class AprilApi(context: Context) {
     private val appContext = context.applicationContext
     private val cookieJar = PersistentCookieJar(appContext)
@@ -31,7 +33,7 @@ class AprilApi(context: Context) {
     private val jsonType = "application/json; charset=utf-8".toMediaType()
 
     private fun pref(name: String) = appContext.getSharedPreferences("april_connection", Context.MODE_PRIVATE)
-    private fun apiBase(): String = pref("api").getString("base", "")!!.trim().trimEnd('/')
+    private fun apiBase(): String = pref("api").getString("base", DEFAULT_API_BASE)!!.trim().trimEnd('/')
     private fun authBase(): String = pref("auth").getString("base", DEFAULT_AUTH_BASE)!!.trim().trimEnd('/')
     private var accessToken: String?
         get() = SecretStore.read(appContext, "access_token")
