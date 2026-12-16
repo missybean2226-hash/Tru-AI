@@ -36,6 +36,10 @@ Every query includes the verified user UUID in its ownership condition; project 
 - `GET /health`: process liveness.
 - `GET /ready`: process-level readiness only. Database and object-storage probes will be added when those integrations are implemented.
 
+## Continuous integration
+
+GitHub Actions runs Ruff and pytest for backend changes.
+
 ## Tests
 
 ```bash
