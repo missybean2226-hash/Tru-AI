@@ -1,6 +1,6 @@
 # April API
 
-The API is a Python/FastAPI service. It is intentionally separate from project execution: user code must run in isolated workers, never inside this web process.
+The API is a Python/FastAPI service. User code must run in isolated workers, never inside this web process.
 
 ## Run locally
 
@@ -14,20 +14,28 @@ pip install -e ".[dev]"
 uvicorn april_api.main:app --reload
 ```
 
-Health endpoint: `GET /health`
+## Authentication foundation
 
-Readiness endpoint: `GET /ready`
+The API accepts Neon Managed Auth access JWTs as `Authorization: Bearer <token>`. It verifies signatures against the configured JWKS endpoint and requires exact issuer, audience, expiration, issued-at, and UUID subject claims. Signing keys are cached and refreshed when a token references an unknown key ID. Only asymmetric signing algorithms used by the auth provider are allowed.
 
-## Configuration
+Set `AUTH_JWKS_URL`, `AUTH_ISSUER`, and `AUTH_AUDIENCE` in the environment. Issuer and audience are deliberately explicit: confirm their exact values against a real Neon-issued access token before enabling protected routes in a deployment. Missing configuration fails closed with HTTP 503. Invalid tokens receive HTTP 401.
 
-Copy `.env.example` to `.env` for local development and fill in values. Never commit real credentials. Production secrets belong in the hosting platform's secret manager.
+`GET /v1/me` is the first protected route and returns only the verified account UUID. It does not yet expose workspace data. The mobile client must send the SDK's JWT access token, not the opaque HTTP-only session cookie.
+
+## Operations
+
+- `GET /health`: process liveness.
+- `GET /ready`: process-level readiness only. Database and object-storage probes will be added when those integrations are implemented.
 
 ## Tests
 
 ```bash
 pytest
+ruff check src tests
 ```
 
-## Security boundary
+## Security boundaries and current limitations
 
-This initial service exposes only health and readiness routes. Authentication, project APIs, storage access, and job execution will be added behind explicit authorization and tests.
+This commit establishes token verification only. Database access, workspace/project ownership checks, storage authorization, migrations, and job execution are not implemented yet. Do not expose a database connection or object-storage credentials to the Android client. Project execution must be isolated from the API process.
+
+Copy `.env.example` to `.env` for local development. Never commit real credentials; production secrets belong in the hosting platform's secret manager.
