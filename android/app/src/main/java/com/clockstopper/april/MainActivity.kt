@@ -60,6 +60,8 @@ private fun AprilApp(api: AprilApi) {
     val scope = rememberCoroutineScope()
     var apiUrl by remember { mutableStateOf("") }
     var email by remember { mutableStateOf("") }
+    var displayName by remember { mutableStateOf("") }
+    var isRegistering by remember { mutableStateOf(false) }
     var password by remember { mutableStateOf("") }
     var signedIn by remember { mutableStateOf(api.hasSession()) }
     var busy by remember { mutableStateOf(false) }
@@ -125,6 +127,8 @@ private fun AprilApp(api: AprilApi) {
                             singleLine = true
                         )
                         Text("The API URL is your deployed April backend address. Neon Auth is already configured.", color = Ash, fontSize = 12.sp)
+                        if (isRegistering) OutlinedTextField(value = displayName, onValueChange = { displayName = it },
+                            modifier = Modifier.fillMaxWidth(), label = { Text("Your name") }, singleLine = true)
                         OutlinedTextField(value = email, onValueChange = { email = it }, modifier = Modifier.fillMaxWidth(),
                             label = { Text("Email") }, singleLine = true)
                         OutlinedTextField(value = password, onValueChange = { password = it }, modifier = Modifier.fillMaxWidth(),
@@ -138,7 +142,7 @@ private fun AprilApp(api: AprilApi) {
                                     scope.launch {
                                         try {
                                             api.saveApiBase(apiUrl)
-                                            message = api.signIn(email.trim(), password)
+                                            message = if (isRegistering) api.signUp(displayName.trim(), email.trim(), password) else api.signIn(email.trim(), password)
                                             signedIn = true
                                             password = ""
                                         } catch (error: Throwable) { reportError(error) }
