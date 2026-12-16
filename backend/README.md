@@ -31,6 +31,15 @@ Set `AUTH_JWKS_URL`, `AUTH_ISSUER`, and `AUTH_AUDIENCE` in the environment. Issu
 
 Every query includes the verified user UUID in its ownership condition; project creation uses an ownership-filtered `INSERT ... SELECT` to avoid a check-then-write race. Database access uses the server-side `DATABASE_URL` and an async Psycopg/PostgreSQL pool. The migration in `migrations/0001_workspace_foundation.sql` documents the schema for new environments. The existing Neon production tables were inspected and already match this foundation; the migration has not been run against production.
 
+## Project files and version history
+
+- `POST /v1/projects/{project_id}/files` creates a file and its initial version.
+- `GET /v1/projects/{project_id}/files` lists files in an owned project.
+- `PUT /v1/files/{file_id}` updates a file and appends an immutable version.
+- `GET /v1/files/{file_id}/versions` returns the version history for an owned file.
+
+File paths are restricted to safe relative POSIX paths. File reads and writes are scoped through the workspace owner on every query. Updates lock the file row while calculating and inserting the next version number, preventing concurrent edits from silently sharing a version number.
+
 ## Operations
 
 - `GET /health`: process liveness.
