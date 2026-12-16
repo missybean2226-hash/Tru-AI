@@ -1,7 +1,7 @@
-FROM python:3.12-slim
-ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+FROM node:22-slim
+ENV NODE_ENV=production
 WORKDIR /worker
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
-COPY worker.py .
-CMD ["python", "-u", "worker.py"]
+COPY package.json ./
+RUN npm install --omit=dev --no-audit --no-fund
+COPY worker.mjs ./
+CMD ["node", "worker.mjs"]
