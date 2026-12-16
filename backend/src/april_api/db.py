@@ -15,7 +15,7 @@ def _session_factory() -> async_sessionmaker[AsyncSession]:
     if not database_url:
         raise RuntimeError("DATABASE_URL is not configured")
     if database_url.startswith("postgres://"):
-        database_url = database_url.replace("postgres://", "postgresql+asyncpg://", 1)
+        database_url = database_url.replace("postgres://", "postgresql+psycopg://", 1)
     elif database_url.startswith("postgresql://"):
         database_url = database_url.replace("postgresql://", "postgresql+asyncpg://", 1)
     engine = create_async_engine(database_url, pool_pre_ping=True, pool_size=5, max_overflow=5)
