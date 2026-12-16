@@ -267,13 +267,14 @@ private fun AprilApp(api: AprilApi) {
                                         scope.launch {
                                             try {
                                                 busy = true
+                                                api.updateFile(file.id, editorContent, "Saved before cloud execution")
                                                 val run = api.runFile(project.id, file.id)
                                                 runOutput = "Queued run ${run.id}\nStatus: ${run.status}"
-                                                repeat(20) {
-                                                    if (runOutput.contains("succeeded") || runOutput.contains("failed") || runOutput.contains("timed_out")) return@repeat
+                                                for (attempt in 0 until 20) {
                                                     delay(1000)
                                                     val latest = api.runStatus(project.id, run.id)
                                                     runOutput = "Status: ${latest.status}\nExit: ${latest.exitCode ?: "—"}\n\n${latest.output}${latest.error?.let { "\n$it" } ?: ""}"
+                                                    if (latest.status in listOf("succeeded", "failed", "timed_out")) break
                                                 }
                                             } catch (error: Throwable) { reportError(error) }
                                             finally { busy = false }
