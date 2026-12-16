@@ -3,6 +3,7 @@
 from fastapi import FastAPI
 
 from april_api.routes import router as api_router
+from april_api.workspaces import router as workspace_router
 
 app = FastAPI(
     title="April API",
@@ -10,6 +11,7 @@ app = FastAPI(
     description="Cloud API for the April mobile development workshop.",
 )
 app.include_router(api_router)
+app.include_router(workspace_router)
 
 
 @app.get("/health", tags=["operations"])
