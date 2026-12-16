@@ -38,3 +38,6 @@ target-version = "py312"
 [tool.ruff.lint]
 # FastAPI's Depends() is intentionally declared in route signatures.
 ignore = ["B008", "I001"]
+
+[tool.vercel]
+entrypoint = "april_api.main:app"
