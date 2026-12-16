@@ -19,7 +19,7 @@ def test_only_current_users_project_prefix_is_accepted() -> None:
     assert _is_owned_key(key, USER_ID, PROJECT_ID)
     assert not _is_owned_key(key, UUID("aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"), PROJECT_ID)
     assert not _is_owned_key(key, USER_ID, UUID("bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"))
-    assert not _is_owned_key(key + "../other", USER_ID, PROJECT_ID)
+    assert not _is_owned_key(key.rsplit("/", 1)[0] + "/../other", USER_ID, PROJECT_ID)
 
 
 @pytest.mark.parametrize("filename", ["../secret", "a/b", "a\\\\b", ".", "..", "has space.txt"])
