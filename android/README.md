@@ -1,26 +1,22 @@
-# April Android client
+# April for Android
 
-This is the native Android client for April, built with Kotlin and Jetpack Compose.
+Native Android client built with Kotlin and Jetpack Compose. The visual direction is charcoal-black with hot neon orange accents, the Guy Fawkes-inspired masked icon, and the slogan:
 
-## Current state
+> WE DO NOT FORGIVE. WE DO NOT FORGET. EXPECT US.
 
-- Native Android application module and Compose dependency setup.
-- Dark charcoal / black visual system with neon-orange accents.
-- First home-screen layout with the requested slogan:
-  **WE DO NOT FORGIVE. WE DO NOT FORGET. EXPECT US.**
-- Initial build target: Android 8.0 (API 26) and newer.
+## Current client features
 
-The current home screen is a visual foundation. Workspace buttons are placeholders until the authenticated API client and navigation flows are connected. Do not treat this scaffold as a finished app or production APK.
+- Neon Managed Auth email/password sign-in and account registration.
+- Session cookies persisted encrypted with Android Keystore; API access JWT stored encrypted with Android Keystore.
+- April API base URL entered on the login screen.
+- Owner-scoped workspace and project listing/creation.
+- Project file listing, creation, editing, and versioned save.
+- Queue a saved Python file for cloud execution and poll its result.
 
 ## Build
 
-A cloud GitHub Actions workflow builds a debug APK from this directory. A local Android SDK and Gradle installation are required for local builds.
+From this directory, run `gradle :app:assembleDebug`. GitHub Actions builds and uploads `app-debug.apk` as the `april-debug-apk` artifact.
 
-## Planned client milestones
+## Current limitations
 
-1. Login and registration against the April API / Neon Managed Auth.
-2. Secure token storage using Android Keystore-backed storage.
-3. Workspace and project browsing / creation.
-4. Project file editor and version history.
-5. Cloud task execution, web preview, and Android build jobs.
-6. Downloadable APK artifacts and release signing.
+The Android client requires a deployed HTTPS April API URL. The API and separate Docker execution worker still need deployment configuration and runtime secrets. Cloud execution currently supports Python only. The editor is a first functional source editor; syntax highlighting, file tree improvements, and a richer terminal remain planned.
