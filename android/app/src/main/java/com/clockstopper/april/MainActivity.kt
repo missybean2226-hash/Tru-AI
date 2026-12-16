@@ -1,3 +1,4 @@
+// April UI refresh: high-visibility Anonymous artwork and account feedback.
 package com.clockstopper.april
 
 import android.os.Bundle
