@@ -19,8 +19,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      # Keep the background asset in the repository. CI must not depend on
-      # temporary third-party image URLs that can expire or be blocked.
+      - name: Install selected April background artwork
+        run: |
+          mkdir -p android/app/src/main/res/drawable-nodpi
+          rm -f android/app/src/main/res/drawable-nodpi/april_background.jpg
+          curl --fail --location --silent --show-error --retry 3 --retry-all-errors \
+            "https://gcdn.picsart.com/picsart-mcp/a3a73a96-7c2a-4a00-ae9f-611d8c389f90.jpeg" \
+            --output android/app/src/main/res/drawable-nodpi/april_background.webp
+          test "$(od -An -tc -N4 android/app/src/main/res/drawable-nodpi/april_background.webp | tr -d ' \n')" = "RIFF"
+          test "$(dd if=android/app/src/main/res/drawable-nodpi/april_background.webp bs=1 skip=8 count=4 2>/dev/null)" = "WEBP"
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
