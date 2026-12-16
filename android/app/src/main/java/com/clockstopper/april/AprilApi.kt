@@ -59,16 +59,38 @@ class AprilApi(context: Context) {
     private fun authenticate(endpoint: String, body: JSONObject) {
         val request = Request.Builder()
             .url("${authBase()}${endpoint}")
+            .header("Origin", "https://april-api-pied.vercel.app")
+            .header("Accept", "application/json")
             .post(body.toString().toRequestBody(jsonType))
             .build()
         execute(request)
-        val session = Request.Builder().url("${authBase()}/get-session").get().build()
+        val session = Request.Builder()
+            .url("${authBase()}/get-session")
+            .header("Origin", "https://april-api-pied.vercel.app")
+            .header("Accept", "application/json")
+            .get().build()
         val response = client.newCall(session).execute()
         response.use {
-            if (!it.isSuccessful) throw IOException("Could not establish the login session (${it.code}).")
-            val token = it.header("Set-Auth-Jwt")
-                ?: it.header("set-auth-jwt")
-                ?: throw IOException("Neon Auth did not return an API access token.")
+            val responseBody = it.body?.string().orEmpty()
+            if (!it.isSuccessful) throw IOException("Account request succeeded, but session setup failed (${it.code}): ${parseError(responseBody, it.code)}")
+            val headerToken = it.header("Set-Auth-Jwt") ?: it.header("set-auth-jwt")
+            if (!headerToken.isNullOrBlank()) {
+                accessToken = headerToken
+                return
+            }
+        }
+        // Some Neon Auth deployments expose the JWT through /token rather than the response header.
+        val tokenRequest = Request.Builder()
+            .url("${authBase()}/token")
+            .header("Origin", "https://april-api-pied.vercel.app")
+            .header("Accept", "application/json")
+            .get().build()
+        val tokenResponse = client.newCall(tokenRequest).execute()
+        tokenResponse.use {
+            val raw = it.body?.string().orEmpty()
+            if (!it.isSuccessful) throw IOException("Account was created, but April could not obtain its API token (${it.code}): ${parseError(raw, it.code)}")
+            val token = try { JSONObject(raw).optString("token") } catch (_: Exception) { "" }
+            if (token.isBlank()) throw IOException("Account response received, but no API JWT was returned. Check Neon Auth's JWT plugin.")
             accessToken = token
         }
     }
@@ -182,8 +204,16 @@ class AprilApi(context: Context) {
     }
 
     private fun parseError(raw: String, code: Int): String = try {
-        JSONObject(raw).optString("detail").ifBlank { "Request failed ($code)." }
-    } catch (_: Exception) { "Request failed ($code)." }
+        val json = JSONObject(raw)
+        json.optString("message").ifBlank {
+            json.optString("detail").ifBlank {
+                json.optJSONObject("error")?.optString("message")?.ifBlank { "Request failed ($code)." }
+                    ?: json.optString("code").ifBlank { "Request failed ($code)." }
+            }
+        }
+    } catch (_: Exception) {
+        raw.takeIf { it.isNotBlank() }?.take(240) ?: "Request failed ($code)."
+    }
 
     companion object {
         const val DEFAULT_AUTH_BASE = "https://ep-jolly-surf-bd8fgdh9.neonauth.c-8.us-east-2.aws.neon.tech/neondb/auth"
