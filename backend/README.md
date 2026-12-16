@@ -54,7 +54,7 @@ The bucket remains private. Object keys are generated beneath a user-and-project
 
 ## Continuous integration
 
-GitHub Actions runs Ruff and pytest for backend changes.
+GitHub Actions runs Ruff and pytest for backend changes. A green CI run is required before considering a backend change verified.
 
 ## Tests
 
