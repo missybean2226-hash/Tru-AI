@@ -16,6 +16,7 @@ POLL_SECONDS = float(os.getenv("APRIL_WORKER_POLL_SECONDS", "2"))
 engine = create_async_engine(DATABASE_URL, pool_pre_ping=True)
 sessions = async_sessionmaker(engine, expire_on_commit=False)
 docker_client = docker.from_env()
+logger = logging.getLogger(__name__)
 
 
 async def claim_job():
@@ -75,7 +76,7 @@ def execute_in_sandbox(source: str, timeout: int):
             try:
                 container.remove(force=True)
             except DockerException:
-                logging.warning("Could not remove completed execution container", exc_info=True)
+                logger.warning("Could not remove completed execution container", exc_info=True)
 
 
 async def finish_job(job_id, outcome):
