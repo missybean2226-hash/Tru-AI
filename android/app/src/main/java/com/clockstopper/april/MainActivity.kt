@@ -4,6 +4,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -34,7 +35,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -112,21 +116,26 @@ private fun AprilApp(api: AprilApi) {
                     verticalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        Text("APRIL", color = Flame, fontSize = 26.sp, fontWeight = FontWeight.Black)
+                        Text("ＡＰＲＩＬ", color = Flame, fontSize = 25.sp, fontWeight = FontWeight.Black, letterSpacing = 2.sp)
                         Spacer(Modifier.weight(1f))
-                        Text(if (signedIn) "CONNECTED" else "PRIVATE WORKSHOP", color = Ash, fontSize = 10.sp, letterSpacing = 1.5.sp)
+                        Text(if (signedIn) "● ONLINE" else "● ENCRYPTED NODE", color = Ember, fontSize = 9.sp, letterSpacing = 1.2.sp, fontFamily = FontFamily.Monospace)
                     }
-                    Text("WE DO NOT FORGIVE.\nWE DO NOT FORGET.", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                    Text("EXPECT US.", color = Ember, fontSize = 26.sp, fontWeight = FontWeight.Black)
+                    if (!signedIn) {
+                        CyberMark(Modifier.align(Alignment.CenterHorizontally))
+                        Text(" // UNAUTHORIZED ACCESS DENIED // ", modifier = Modifier.fillMaxWidth(), color = Ember, fontSize = 9.sp, letterSpacing = 1.3.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center, fontFamily = FontFamily.Monospace)
+                    }
+                    Text("WE DO NOT FORGIVE.\nWE DO NOT FORGET.", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Black, letterSpacing = 1.1.sp, fontFamily = FontFamily.Monospace)
+                    Text("EXPECT US.", color = Ember, fontSize = 27.sp, fontWeight = FontWeight.Black, letterSpacing = 2.sp, fontFamily = FontFamily.Monospace)
+                    Text("━━━━━━━━━━━━━━━━━━━━━━━━━━━━", color = Color(0xFF6E260C), fontSize = 12.sp)
 
                     if (!signedIn) {
-                        Text("SIGN IN TO APRIL", color = Flame, fontSize = 13.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+                        Text("╔══ ACCESS TERMINAL // AUTHENTICATION", color = Flame, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp, fontFamily = FontFamily.Monospace)
                         OutlinedTextField(
                             value = apiUrl, onValueChange = { apiUrl = it }, modifier = Modifier.fillMaxWidth(),
                             label = { Text("April API URL") }, placeholder = { Text("https://your-api-host") },
                             singleLine = true
                         )
-                        Text("The API URL is your deployed April backend address. Neon Auth is already configured.", color = Ash, fontSize = 12.sp)
+                        Text("NODE CONFIG  •  SECURE SESSION  •  OWNER ACCESS ONLY", color = Ash, fontSize = 9.sp, letterSpacing = 0.7.sp, fontFamily = FontFamily.Monospace)
                         if (isRegistering) OutlinedTextField(value = displayName, onValueChange = { displayName = it },
                             modifier = Modifier.fillMaxWidth(), label = { Text("Your name") }, singleLine = true)
                         OutlinedTextField(value = email, onValueChange = { email = it }, modifier = Modifier.fillMaxWidth(),
@@ -152,7 +161,7 @@ private fun AprilApp(api: AprilApi) {
                             },
                             enabled = !busy,
                             colors = ButtonDefaults.buttonColors(containerColor = Ember)
-                        ) { Text(if (busy) "CONNECTING…" else "SIGN IN", color = Color.Black, fontWeight = FontWeight.Bold) }
+                        ) { Text(if (busy) "ESTABLISHING SECURE LINK…" else "▶  INITIATE ACCESS", color = Color.Black, fontWeight = FontWeight.Black, letterSpacing = 1.sp, fontFamily = FontFamily.Monospace) }
                     } else {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text("WORKSPACES", color = Flame, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
@@ -293,9 +302,42 @@ private fun AprilApp(api: AprilApi) {
                         }
                     }
                     if (message.isNotBlank()) Text(message, color = Ash, fontSize = 12.sp)
-                    Text("APRIL // OWNER-CONTROLLED", color = Ash, fontSize = 10.sp, letterSpacing = 1.5.sp)
+                    Text("APRIL // PRIVATE BUILD ENVIRONMENT // v0.1", color = Ember, fontSize = 9.sp, letterSpacing = 1.sp, fontFamily = FontFamily.Monospace)
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun CyberMark(modifier: Modifier = Modifier) {
+    Canvas(modifier = modifier.size(132.dp)) {
+        val w = size.width
+        val h = size.height
+        val hood = Path().apply {
+            moveTo(w * .50f, h * .04f)
+            cubicTo(w * .20f, h * .02f, w * .05f, h * .30f, w * .08f, h * .86f)
+            lineTo(w * .26f, h * .98f)
+            lineTo(w * .74f, h * .98f)
+            lineTo(w * .92f, h * .86f)
+            cubicTo(w * .95f, h * .30f, w * .80f, h * .02f, w * .50f, h * .04f)
+            close()
+        }
+        drawPath(hood, Color(0xFF160A05))
+        drawPath(hood, Ember, style = Stroke(width = 3.dp.toPx()))
+        val face = Path().apply {
+            moveTo(w * .25f, h * .34f)
+            lineTo(w * .75f, h * .34f)
+            lineTo(w * .70f, h * .72f)
+            lineTo(w * .50f, h * .87f)
+            lineTo(w * .30f, h * .72f)
+            close()
+        }
+        drawPath(face, Color(0xFF090909))
+        drawPath(face, Flame, style = Stroke(width = 2.dp.toPx()))
+        drawLine(Flame, androidx.compose.ui.geometry.Offset(w * .32f, h * .48f), androidx.compose.ui.geometry.Offset(w * .46f, h * .52f), strokeWidth = 3.dp.toPx())
+        drawLine(Flame, androidx.compose.ui.geometry.Offset(w * .54f, h * .52f), androidx.compose.ui.geometry.Offset(w * .68f, h * .48f), strokeWidth = 3.dp.toPx())
+        drawLine(Ember, androidx.compose.ui.geometry.Offset(w * .50f, h * .54f), androidx.compose.ui.geometry.Offset(w * .50f, h * .68f), strokeWidth = 2.dp.toPx())
+        drawLine(Ember, androidx.compose.ui.geometry.Offset(w * .37f, h * .75f), androidx.compose.ui.geometry.Offset(w * .63f, h * .75f), strokeWidth = 2.dp.toPx())
     }
 }
