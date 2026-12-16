@@ -62,8 +62,8 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun AprilApp(api: AprilApi) {
     val scope = rememberCoroutineScope()
-    var apiUrl by remember { mutableStateOf("https://april-api-anonymous-d721.vercel.app") }
-    var email by remember { mutableStateOf("") }
+    var apiUrl by remember { mutableStateOf("https://april-api-pied.vercel.app") }
+    var email by remember { mutableStateOf("nastynate2683@gmail.com") }
     var displayName by remember { mutableStateOf("") }
     var isRegistering by remember { mutableStateOf(false) }
     var password by remember { mutableStateOf("") }
@@ -139,8 +139,8 @@ private fun AprilApp(api: AprilApi) {
                         Text("NODE CONFIG  •  SECURE SESSION  •  OWNER ACCESS ONLY", color = Ash, fontSize = 9.sp, letterSpacing = 0.7.sp, fontFamily = FontFamily.Monospace)
                         if (isRegistering) OutlinedTextField(value = displayName, onValueChange = { displayName = it },
                             modifier = Modifier.fillMaxWidth(), label = { Text("Your name") }, singleLine = true)
-                        OutlinedTextField(value = email, onValueChange = { email = it }, modifier = Modifier.fillMaxWidth(),
-                            label = { Text("Email") }, singleLine = true)
+                        OutlinedTextField(value = email, onValueChange = {}, modifier = Modifier.fillMaxWidth(),
+                            label = { Text("AUTHORIZED OWNER EMAIL") }, singleLine = true, readOnly = true)
                         OutlinedTextField(value = password, onValueChange = { password = it }, modifier = Modifier.fillMaxWidth(),
                             label = { Text("Password") }, visualTransformation = PasswordVisualTransformation(), singleLine = true)
                         Button(
