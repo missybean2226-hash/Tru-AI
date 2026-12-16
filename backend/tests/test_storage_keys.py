@@ -1,7 +1,7 @@
 from uuid import UUID
 
-import pytest
 from fastapi import HTTPException
+import pytest
 
 from april_api.storage_api import _is_owned_key, _project_prefix, _validate_filename
 
