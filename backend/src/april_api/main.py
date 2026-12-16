@@ -4,6 +4,7 @@ from fastapi import FastAPI
 
 from april_api.routes import router as api_router
 from april_api.workspaces import router as workspace_router
+from april_api.files_api import router as files_router
 
 app = FastAPI(
     title="April API",
@@ -12,6 +13,7 @@ app = FastAPI(
 )
 app.include_router(api_router)
 app.include_router(workspace_router)
+app.include_router(files_router)
 
 
 @app.get("/health", tags=["operations"])
