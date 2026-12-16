@@ -40,6 +40,36 @@ async def queue_run(
     session: AsyncSession = Depends(get_db_session),
 ) -> RunOut:
     try:
+        # Serialize per-owner queue admission so concurrent requests cannot bypass the cap.
+        await session.execute(
+            text("SELECT pg_advisory_xact_lock(hashtextextended(:owner_id, 0))"),
+            {"owner_id": str(user_id)},
+        )
+        owned_file = await session.execute(
+            text("""SELECT octet_length(f.content) AS source_bytes
+                    FROM april_project_files f
+                    JOIN april_projects p ON p.id = f.project_id
+                    JOIN april_workspaces w ON w.id = p.workspace_id
+                    WHERE p.id = :project_id AND f.id = :file_id AND w.owner_user_id = :owner_id"""),
+            {"owner_id": user_id, "project_id": project_id, "file_id": body.file_id},
+        )
+        file_row = owned_file.mappings().one_or_none()
+        if file_row is None:
+            await session.rollback()
+            raise HTTPException(status_code=404, detail="Project file not found")
+        if file_row["source_bytes"] > 100000:
+            await session.rollback()
+            raise HTTPException(status_code=413, detail="Python source exceeds the 100 KB execution limit")
+
+        active = await session.execute(
+            text("""SELECT count(*) AS active_jobs FROM april_execution_jobs
+                    WHERE owner_user_id = :owner_id AND status IN ('queued', 'running')"""),
+            {"owner_id": user_id},
+        )
+        if active.mappings().one()["active_jobs"] >= 3:
+            await session.rollback()
+            raise HTTPException(status_code=429, detail="You already have three active cloud runs")
+
         result = await session.execute(
             text("""INSERT INTO april_execution_jobs
                     (owner_user_id, project_id, file_id, language, source_snapshot, timeout_seconds)
