@@ -64,8 +64,8 @@ private fun AprilApp(api: AprilApi) {
     val scope = rememberCoroutineScope()
     var apiUrl by remember { mutableStateOf("https://april-api-pied.vercel.app") }
     var email by remember { mutableStateOf("nastynate2683@gmail.com") }
-    var displayName by remember { mutableStateOf("") }
-    var isRegistering by remember { mutableStateOf(false) }
+    var displayName by remember { mutableStateOf("Andrew") }
+    var isRegistering by remember { mutableStateOf(true) }
     var password by remember { mutableStateOf("") }
     var signedIn by remember { mutableStateOf(api.hasSession()) }
     var busy by remember { mutableStateOf(false) }
@@ -130,13 +130,18 @@ private fun AprilApp(api: AprilApi) {
                     Text("━━━━━━━━━━━━━━━━━━━━━━━━━━━━", color = Color(0xFF6E260C), fontSize = 12.sp)
 
                     if (!signedIn) {
-                        Text("╔══ ACCESS TERMINAL // AUTHENTICATION", color = Flame, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp, fontFamily = FontFamily.Monospace)
-                        OutlinedTextField(
-                            value = apiUrl, onValueChange = { apiUrl = it }, modifier = Modifier.fillMaxWidth(),
-                            label = { Text("April API URL") }, placeholder = { Text("https://your-api-host") },
-                            singleLine = true
+                        Text(
+                            if (isRegistering) "╔══ CREATE OWNER ACCOUNT"
+                            else "╔══ OWNER ACCESS // SIGN IN",
+                            color = Flame, fontSize = 11.sp, fontWeight = FontWeight.Bold,
+                            letterSpacing = 1.sp, fontFamily = FontFamily.Monospace
                         )
-                        Text("NODE CONFIG  •  SECURE SESSION  •  OWNER ACCESS ONLY", color = Ash, fontSize = 9.sp, letterSpacing = 0.7.sp, fontFamily = FontFamily.Monospace)
+                        Text(
+                            if (isRegistering) "FIRST-TIME SETUP // CREATE YOUR PRIVATE OWNER ACCOUNT"
+                            else "RETURNING OWNER // PRIVATE SIGN-IN",
+                            color = Ash, fontSize = 10.sp, letterSpacing = 0.7.sp,
+                            fontFamily = FontFamily.Monospace
+                        )
                         if (isRegistering) OutlinedTextField(value = displayName, onValueChange = { displayName = it },
                             modifier = Modifier.fillMaxWidth(), label = { Text("Your name") }, singleLine = true)
                         OutlinedTextField(value = email, onValueChange = {}, modifier = Modifier.fillMaxWidth(),
@@ -144,6 +149,7 @@ private fun AprilApp(api: AprilApi) {
                         OutlinedTextField(value = password, onValueChange = { password = it }, modifier = Modifier.fillMaxWidth(),
                             label = { Text("Password") }, visualTransformation = PasswordVisualTransformation(), singleLine = true)
                         Button(
+                            modifier = Modifier.fillMaxWidth().height(54.dp),
                             onClick = {
                                 if (apiUrl.isBlank() || email.isBlank() || password.isBlank() || (isRegistering && displayName.isBlank())) {
                                     message = if (isRegistering) "Enter your name, API URL, email, and password."
@@ -165,8 +171,8 @@ private fun AprilApp(api: AprilApi) {
                             colors = ButtonDefaults.buttonColors(containerColor = Ember)
                         ) { Text(
                             if (busy) "ESTABLISHING SECURE LINK…"
-                            else if (isRegistering) "▶  CREATE ACCOUNT"
-                            else "▶  INITIATE ACCESS",
+                            else if (isRegistering) "▶  CREATE MY OWNER ACCOUNT"
+                            else "▶  SIGN IN TO APRIL",
                             color = Color.Black, fontWeight = FontWeight.Black, letterSpacing = 1.sp, fontFamily = FontFamily.Monospace
                         ) }
                         OutlinedButton(
@@ -175,8 +181,8 @@ private fun AprilApp(api: AprilApi) {
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Text(
-                                if (isRegistering) "ALREADY REGISTERED?  SIGN IN"
-                                else "NEW HERE?  CREATE ACCOUNT",
+                                if (isRegistering) "I ALREADY HAVE AN ACCOUNT — SIGN IN"
+                                else "FIRST TIME HERE? — CREATE OWNER ACCOUNT",
                                 color = Flame, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace
                             )
                         }
