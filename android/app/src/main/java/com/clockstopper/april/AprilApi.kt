@@ -21,7 +21,7 @@ data class ProjectFile(val id: String, val path: String, val content: String, va
 
 class AprilApi(context: Context) {
     private val appContext = context.applicationContext
-    private val cookieJar = MemoryCookieJar()
+    private val cookieJar = PersistentCookieJar(appContext)
     private val client = OkHttpClient.Builder()
         .cookieJar(cookieJar)
         .connectTimeout(15, TimeUnit.SECONDS)
