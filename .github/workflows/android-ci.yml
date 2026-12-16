@@ -19,19 +19,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Install selected April background artwork
-        run: |
-          curl --fail --location --silent --show-error --retry 3 --retry-all-errors \
-            "https://gcdn.picsart.com/picsart-mcp/a3a73a96-7c2a-4a00-ae9f-611d8c389f90.jpeg" \
-            --output android/app/src/main/res/drawable-nodpi/april_background.jpg
-          test "$(od -An -tx1 -N2 android/app/src/main/res/drawable-nodpi/april_background.jpg | tr -d ' \n')" = "ffd8"
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add android/app/src/main/res/drawable-nodpi/april_background.jpg
-          if ! git diff --cached --quiet; then
-            git commit -m "Replace April background with selected Anonymous artwork"
-            git push
-          fi
+      # Keep the background asset in the repository. CI must not depend on
+      # temporary third-party image URLs that can expire or be blocked.
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
