@@ -5,7 +5,6 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -38,15 +37,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.TextStyle
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -113,7 +114,7 @@ private fun AprilApp(api: AprilApi) {
             Box(modifier = Modifier.fillMaxSize()) {
                 Image(
                     painter = painterResource(id = R.drawable.april_background),
-                    contentDescription = "April Anonymous-inspired hooded mask and question-mark figure artwork",
+                    contentDescription = "April dark cyberpunk artwork",
                     modifier = Modifier.fillMaxSize(),
                     contentScale = ContentScale.Crop
                 )
@@ -133,24 +134,9 @@ private fun AprilApp(api: AprilApi) {
                         Spacer(Modifier.weight(1f))
                         Text(if (signedIn) "● ONLINE" else "● ENCRYPTED NODE", color = Ember, fontSize = 9.sp, letterSpacing = 1.2.sp, fontFamily = FontFamily.Monospace)
                     }
-                    if (!signedIn) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceEvenly,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            CyberMark(Modifier.size(112.dp))
-                            QuestionHeadMark(Modifier.size(112.dp))
-                        }
-                        Text("ANONYMOUS // WE ARE LEGION", modifier = Modifier.fillMaxWidth(),
-                            color = Ember, fontSize = 10.sp, letterSpacing = 1.5.sp,
-                            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                            fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Black)
-                        Text(" // UNAUTHORIZED ACCESS DENIED // ", modifier = Modifier.fillMaxWidth(), color = Ember, fontSize = 9.sp, letterSpacing = 1.3.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center, fontFamily = FontFamily.Monospace)
-                    }
                     Text("WE DO NOT FORGIVE.\nWE DO NOT FORGET.", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Black, letterSpacing = 1.1.sp, fontFamily = FontFamily.Monospace)
                     Text("EXPECT US.", color = Ember, fontSize = 27.sp, fontWeight = FontWeight.Black, letterSpacing = 2.sp, fontFamily = FontFamily.Monospace)
-                    Text("SILENCE ABOVE ALL ELSE.", color = Flame, fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp, fontFamily = FontFamily.Monospace)
+                    NeonGraffitiSlogan()
                     Text("━━━━━━━━━━━━━━━━━━━━━━━━━━━━", color = Color(0xFF6E260C), fontSize = 12.sp)
 
                     if (!signedIn) {
@@ -390,69 +376,44 @@ private fun AprilApp(api: AprilApi) {
 }
 
 @Composable
-private fun QuestionHeadMark(modifier: Modifier = Modifier) {
-    Box(modifier = modifier, contentAlignment = Alignment.Center) {
-        Canvas(modifier = Modifier.fillMaxSize()) {
-            val w = size.width
-            val h = size.height
-            val head = Path().apply {
-                moveTo(w * .50f, h * .06f)
-                cubicTo(w * .28f, h * .06f, w * .18f, h * .24f, w * .20f, h * .48f)
-                lineTo(w * .80f, h * .48f)
-                cubicTo(w * .82f, h * .24f, w * .72f, h * .06f, w * .50f, h * .06f)
-                close()
-            }
-            drawPath(head, Color(0xFF050505))
-            drawPath(head, Ember, style = Stroke(width = 2.dp.toPx()))
-            val shoulders = Path().apply {
-                moveTo(w * .20f, h * .50f)
-                lineTo(w * .05f, h * .92f)
-                lineTo(w * .95f, h * .92f)
-                lineTo(w * .80f, h * .50f)
-                lineTo(w * .61f, h * .66f)
-                lineTo(w * .50f, h * .56f)
-                lineTo(w * .39f, h * .66f)
-                close()
-            }
-            drawPath(shoulders, Color(0xFF100B09))
-            drawPath(shoulders, Flame, style = Stroke(width = 2.dp.toPx()))
-            drawLine(Ember, androidx.compose.ui.geometry.Offset(w * .50f, h * .58f),
-                androidx.compose.ui.geometry.Offset(w * .50f, h * .90f), strokeWidth = 2.dp.toPx())
-        }
-        Text("?", color = Flame, fontSize = 48.sp, fontWeight = FontWeight.Black,
-            fontFamily = FontFamily.Monospace)
-    }
-}
-
-@Composable
-private fun CyberMark(modifier: Modifier = Modifier) {
-    Canvas(modifier = modifier.size(132.dp)) {
-        val w = size.width
-        val h = size.height
-        val hood = Path().apply {
-            moveTo(w * .50f, h * .04f)
-            cubicTo(w * .20f, h * .02f, w * .05f, h * .30f, w * .08f, h * .86f)
-            lineTo(w * .26f, h * .98f)
-            lineTo(w * .74f, h * .98f)
-            lineTo(w * .92f, h * .86f)
-            cubicTo(w * .95f, h * .30f, w * .80f, h * .02f, w * .50f, h * .04f)
-            close()
-        }
-        drawPath(hood, Color(0xFF160A05))
-        drawPath(hood, Ember, style = Stroke(width = 3.dp.toPx()))
-        val face = Path().apply {
-            moveTo(w * .25f, h * .34f)
-            lineTo(w * .75f, h * .34f)
-            lineTo(w * .70f, h * .72f)
-            lineTo(w * .50f, h * .87f)
-            lineTo(w * .30f, h * .72f)
-            close()
-        }
-        drawPath(face, Color(0xFF090909))
-        drawPath(face, Flame, style = Stroke(width = 2.dp.toPx()))
-        drawLine(Flame, androidx.compose.ui.geometry.Offset(w * .32f, h * .48f), androidx.compose.ui.geometry.Offset(w * .46f, h * .52f), strokeWidth = 3.dp.toPx())
-        drawLine(Flame, androidx.compose.ui.geometry.Offset(w * .54f, h * .52f), androidx.compose.ui.geometry.Offset(w * .68f, h * .48f), strokeWidth = 3.dp.toPx())
-        drawLine(Ember, androidx.compose.ui.geometry.Offset(w * .50f, h * .54f), androidx.compose.ui.geometry.Offset(w * .50f, h * .68f), strokeWidth = 2.dp.toPx())
-        drawLine(Ember, androidx.compose.ui.geometry.Offset(w * .37f, h * .75f), androidx.compose.ui.geometry.Offset(w * .63f, h * .75f), strokeWidth = 2.dp.toPx())
+private fun NeonGraffitiSlogan() {
+    Box(
+        modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            "SILENCE ABOVE ALL ELSE",
+            color = Color(0xFFFF1010),
+            fontSize = 25.sp,
+            fontWeight = FontWeight.Black,
+            fontStyle = FontStyle.Italic,
+            fontFamily = FontFamily.Cursive,
+            letterSpacing = (-0.7).sp,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            style = TextStyle(
+                shadow = Shadow(
+                    color = Color(0xFFFF0000),
+                    offset = Offset.Zero,
+                    blurRadius = 30f
+                )
+            )
+        )
+        Text(
+            "SILENCE ABOVE ALL ELSE",
+            color = Color(0xFFFF3B3B),
+            fontSize = 25.sp,
+            fontWeight = FontWeight.Black,
+            fontStyle = FontStyle.Italic,
+            fontFamily = FontFamily.Cursive,
+            letterSpacing = (-0.7).sp,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            style = TextStyle(
+                shadow = Shadow(
+                    color = Color(0xFFFF2424),
+                    offset = Offset.Zero,
+                    blurRadius = 12f
+                )
+            )
+        )
     }
 }
