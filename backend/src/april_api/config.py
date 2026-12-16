@@ -1,0 +1,22 @@
+"""Validated runtime configuration for the April API."""
+
+from functools import lru_cache
+
+from pydantic import AnyHttpUrl, Field
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
+
+    app_env: str = "development"
+    database_url: str | None = None
+    auth_jwks_url: AnyHttpUrl | None = None
+    # Explicit issuer/audience avoid accepting tokens for a different service.
+    auth_issuer: str | None = None
+    auth_audience: str | None = None
+
+
+@lru_cache
+ def get_settings() -> Settings:
+    return Settings()
