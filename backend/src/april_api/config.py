@@ -15,6 +15,11 @@ class Settings(BaseSettings):
     # Explicit issuer/audience avoid accepting tokens for a different service.
     auth_issuer: str | None = None
     auth_audience: str | None = None
+    object_storage_endpoint: AnyHttpUrl | None = None
+    object_storage_bucket: str | None = None
+    object_storage_access_key: str | None = None
+    object_storage_secret_key: str | None = None
+    object_storage_region: str = "us-east-2"
 
 
 @lru_cache
