@@ -55,9 +55,12 @@ def test_valid_verified_token_returns_uuid(monkeypatch: pytest.MonkeyPatch) -> N
 
 
 def test_invalid_token_is_rejected(monkeypatch: pytest.MonkeyPatch) -> None:
+    class SigningKey:
+        key = "public-key-placeholder"
+
     class Client:
-        def get_signing_key_from_jwt(self, token: str) -> object:
-            return object()
+        def get_signing_key_from_jwt(self, token: str) -> SigningKey:
+            return SigningKey()
 
     def fake_decode(*args: object, **kwargs: object) -> dict[str, str]:
         raise jwt.InvalidTokenError("bad signature")
