@@ -127,9 +127,33 @@ private fun AprilApp(api: AprilApi) {
                     }
                     Text("WE DO NOT FORGIVE.\nWE DO NOT FORGET.", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Black, letterSpacing = 1.1.sp, fontFamily = FontFamily.Monospace)
                     Text("EXPECT US.", color = Ember, fontSize = 27.sp, fontWeight = FontWeight.Black, letterSpacing = 2.sp, fontFamily = FontFamily.Monospace)
+                    Text("SILENCE ABOVE ALL ELSE.", color = Flame, fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp, fontFamily = FontFamily.Monospace)
                     Text("━━━━━━━━━━━━━━━━━━━━━━━━━━━━", color = Color(0xFF6E260C), fontSize = 12.sp)
 
                     if (!signedIn) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Button(
+                                onClick = { isRegistering = true; message = "" },
+                                modifier = Modifier.weight(1f).height(48.dp),
+                                enabled = !busy,
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = if (isRegistering) Ember else Smoke
+                                )
+                            ) {
+                                Text("＋ CREATE OWNER", color = if (isRegistering) Color.Black else Flame,
+                                    fontSize = 11.sp, fontWeight = FontWeight.Black)
+                            }
+                            OutlinedButton(
+                                onClick = { isRegistering = false; message = "" },
+                                modifier = Modifier.weight(1f).height(48.dp),
+                                enabled = !busy
+                            ) {
+                                Text("SIGN IN", color = Flame, fontSize = 11.sp, fontWeight = FontWeight.Black)
+                            }
+                        }
                         Text(
                             if (isRegistering) "╔══ CREATE OWNER ACCOUNT"
                             else "╔══ OWNER ACCESS // SIGN IN",
