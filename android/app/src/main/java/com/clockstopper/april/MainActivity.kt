@@ -119,7 +119,7 @@ private fun AprilApp(api: AprilApi) {
                 Box(
                     modifier = Modifier.fillMaxSize().background(
                         Brush.verticalGradient(
-                            listOf(Color(0xB8080706), Color(0xC9080706), Color(0xF2050505))
+                            listOf(Color(0x45080706), Color(0x78080706), Color(0xC2050505))
                         )
                     )
                 )
@@ -371,7 +371,16 @@ private fun AprilApp(api: AprilApi) {
                             }
                         }
                     }
-                    if (message.isNotBlank()) Text(message, color = Ash, fontSize = 12.sp)
+                    if (message.isNotBlank()) Text(
+                        message,
+                        modifier = Modifier.fillMaxWidth()
+                            .background(Color(0xE6190B06), RoundedCornerShape(10.dp))
+                            .padding(horizontal = 14.dp, vertical = 12.dp),
+                        color = if (message.contains("failed", true) || message.contains("error", true) ||
+                            message.contains("could not", true) || message.contains("invalid", true)) Ember else Flame,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.SemiBold
+                    )
                     Text("APRIL // PRIVATE BUILD ENVIRONMENT // v0.1", color = Ember, fontSize = 9.sp, letterSpacing = 1.sp, fontFamily = FontFamily.Monospace)
                 }
             }
