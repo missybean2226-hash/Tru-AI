@@ -145,8 +145,9 @@ private fun AprilApp(api: AprilApi) {
                             label = { Text("Password") }, visualTransformation = PasswordVisualTransformation(), singleLine = true)
                         Button(
                             onClick = {
-                                if (apiUrl.isBlank() || email.isBlank() || password.isBlank()) {
-                                    message = "Enter your API URL, email, and password."
+                                if (apiUrl.isBlank() || email.isBlank() || password.isBlank() || (isRegistering && displayName.isBlank())) {
+                                    message = if (isRegistering) "Enter your name, API URL, email, and password."
+                                        else "Enter your API URL, email, and password."
                                 } else {
                                     busy = true
                                     scope.launch {
@@ -162,7 +163,23 @@ private fun AprilApp(api: AprilApi) {
                             },
                             enabled = !busy,
                             colors = ButtonDefaults.buttonColors(containerColor = Ember)
-                        ) { Text(if (busy) "ESTABLISHING SECURE LINK…" else "▶  INITIATE ACCESS", color = Color.Black, fontWeight = FontWeight.Black, letterSpacing = 1.sp, fontFamily = FontFamily.Monospace) }
+                        ) { Text(
+                            if (busy) "ESTABLISHING SECURE LINK…"
+                            else if (isRegistering) "▶  CREATE ACCOUNT"
+                            else "▶  INITIATE ACCESS",
+                            color = Color.Black, fontWeight = FontWeight.Black, letterSpacing = 1.sp, fontFamily = FontFamily.Monospace
+                        ) }
+                        OutlinedButton(
+                            onClick = { isRegistering = !isRegistering; message = "" },
+                            enabled = !busy,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(
+                                if (isRegistering) "ALREADY REGISTERED?  SIGN IN"
+                                else "NEW HERE?  CREATE ACCOUNT",
+                                color = Flame, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace
+                            )
+                        }
                     } else {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text("WORKSPACES", color = Flame, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
