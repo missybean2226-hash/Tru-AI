@@ -104,7 +104,7 @@ def test_neon_managed_auth_without_audience_is_supported(monkeypatch: pytest.Mon
     def fake_decode(*args: object, **kwargs: object) -> dict[str, str]:
         assert kwargs["audience"] is None
         assert kwargs["options"]["verify_aud"] is False
-        return {"sub": str(USER_ID)}
+        return {"sub": str(USER_ID), "email": "nastynate2683@gmail.com"}
 
     monkeypatch.setattr(auth, "_jwks_client", lambda url: Client())
     monkeypatch.setattr(jwt, "decode", fake_decode)
