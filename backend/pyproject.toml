@@ -40,4 +40,4 @@ target-version = "py312"
 ignore = ["B008", "I001"]
 
 [tool.vercel]
-entrypoint = "april_api.main:app"
+entrypoint = "src.april_api.main:app"
