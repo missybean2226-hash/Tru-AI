@@ -58,6 +58,7 @@ def execute_in_sandbox(source: str, timeout: int):
             user="65534:65534",
             stdout=True,
             stderr=True,
+            log_config=docker.types.LogConfig(type="json-file", config={"max-size": "1m", "max-file": "1"}),
         )
         try:
             result = container.wait(timeout=timeout)
@@ -90,6 +91,8 @@ async def finish_job(job_id, outcome):
 
 
 async def main():
+    # Pull the approved runtime before accepting queued work.
+    await asyncio.to_thread(docker_client.images.pull, RUNNER_IMAGE)
     while True:
         job = await claim_job()
         if job is None:
