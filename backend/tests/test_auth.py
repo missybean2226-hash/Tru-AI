@@ -1,9 +1,9 @@
 from uuid import UUID
 
-import jwt
-import pytest
 from fastapi import HTTPException
 from fastapi.security import HTTPAuthorizationCredentials
+import jwt
+import pytest
 
 from april_api import auth
 from april_api.config import Settings
