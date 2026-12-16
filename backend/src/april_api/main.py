@@ -2,10 +2,10 @@
 
 from fastapi import FastAPI
 
-from april_api.routes import router as api_router
-from april_api.workspaces import router as workspace_router
 from april_api.files_api import router as files_router
+from april_api.routes import router as api_router
 from april_api.storage_api import router as storage_router
+from april_api.workspaces import router as workspace_router
 
 app = FastAPI(
     title="April API",
