@@ -15,6 +15,8 @@ class Settings(BaseSettings):
     # Explicit issuer/audience avoid accepting tokens for a different service.
     auth_issuer: str | None = None
     auth_audience: str | None = None
+    # Only this identity may use April's private API.
+    owner_email: str = "nastynate2683@gmail.com"
     object_storage_endpoint: AnyHttpUrl | None = None
     object_storage_bucket: str | None = None
     object_storage_access_key: str | None = None
