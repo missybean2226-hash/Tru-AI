@@ -22,7 +22,7 @@ jobs:
       - name: Install selected April background artwork
         run: |
           curl --fail --location --silent --show-error --retry 3 --retry-all-errors \
-            "https://d2jqrm6oza8nb6.cloudfront.net/datasets/1ea0deda-d590-427a-9377-007ebdef9e9e.jpg?_jwt=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJrZXlIYXNoIjoiMDRhZDVlMWQ5OWMzNjExYiIsImJ1Y2tldCI6InJ1bndheS1kYXRhc2V0cyIsInN0YWdlIjoicHJvZCIsImV4cCI6MTc5NzU3MTQ4NX0.hryDD8WFk3gFYDdP5SMG1ftgPaLMpP1yEtzvQN5hn_E" \
+            "https://gcdn.picsart.com/picsart-mcp/a3a73a96-7c2a-4a00-ae9f-611d8c389f90.jpeg" \
             --output android/app/src/main/res/drawable-nodpi/april_background.jpg
           test "$(od -An -tx1 -N2 android/app/src/main/res/drawable-nodpi/april_background.jpg | tr -d ' \n')" = "ffd8"
           git config user.name "github-actions[bot]"
