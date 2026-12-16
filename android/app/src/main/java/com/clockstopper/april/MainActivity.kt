@@ -57,7 +57,7 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun AprilApp(api: AprilApi) {
     val scope = rememberCoroutineScope()
-    var apiUrl by remember { mutableStateOf("") }
+    var apiUrl by remember { mutableStateOf("https://april-api-anonymous-d721.vercel.app") }
     var email by remember { mutableStateOf("") }
     var displayName by remember { mutableStateOf("") }
     var isRegistering by remember { mutableStateOf(false) }
@@ -88,6 +88,7 @@ private fun AprilApp(api: AprilApi) {
             try {
                 workspaces = api.workspaces()
                 selectedWorkspace = workspaces.firstOrNull()
+                projects = selectedWorkspace?.let { api.projects(it.id) } ?: emptyList()
                 message = if (workspaces.isEmpty()) "Create your first workspace." else "Your cloud workspace is connected."
             } catch (error: Throwable) { reportError(error) }
             finally { busy = false }
