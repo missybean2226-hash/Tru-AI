@@ -6,6 +6,7 @@ from uuid import UUID, uuid4
 
 import boto3
 from botocore.config import Config
+from botocore.exceptions import BotoCoreError, ClientError
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel, Field
 from sqlalchemy import text
@@ -97,7 +98,7 @@ async def create_upload_url(
                      "ContentType": body.content_type},
             ExpiresIn=600,
         )
-    except Exception:
+    except (BotoCoreError, ClientError):
         raise HTTPException(status_code=503, detail="Could not create an upload link") from None
     return PresignedUrlResponse(object_key=object_key, url=url, expires_in=600, method="PUT")
 
